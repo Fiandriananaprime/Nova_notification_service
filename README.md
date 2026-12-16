@@ -1,5 +1,7 @@
 # NovaMarket Notification Service
 
+![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Fastify 5](https://img.shields.io/badge/Fastify-5-000000?logo=fastify&logoColor=white) ![Prisma 7](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?logo=rabbitmq&logoColor=white) ![Nodemailer](https://img.shields.io/badge/Nodemailer-22A7F0?logo=maildotru&logoColor=white)
+
 Event-driven notification delivery and user notification management. Built with Node.js, TypeScript, Fastify, Prisma, PostgreSQL, RabbitMQ, Nodemailer, and provider integrations.
 
 ## Responsibilities

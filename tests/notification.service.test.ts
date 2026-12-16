@@ -13,6 +13,7 @@ describe("NotificationService verification codes", () => {
     );
 
     await service.sendVerificationCode({
+      userId: "user-1",
       phoneNumber: "user@example.com",
       channel: "email",
       purpose: "sudo",
@@ -41,6 +42,7 @@ describe("NotificationService verification codes", () => {
     );
 
     await service.sendVerificationCode({
+      userId: "user-1",
       phoneNumber: "+33123456789",
       channel: "phone",
       purpose: "phone_verification",

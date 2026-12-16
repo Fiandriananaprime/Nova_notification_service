@@ -4,7 +4,7 @@
 
 Event-driven notification delivery and user notification management. Built with Node.js, TypeScript, Fastify, Prisma, PostgreSQL, RabbitMQ, Nodemailer, and provider integrations.
 
-## Responsibilities
+## Core responsibilities
 
 - Consume NovaMarket events from RabbitMQ and dispatch notifications.
 - Deliver notifications through email and SMS; the schema also models push notifications.
@@ -13,60 +13,52 @@ Event-driven notification delivery and user notification management. Built with 
 - Mark one or all notifications as read.
 - Delete one or all notifications.
 
-## Main API
+## Additional backend features
 
-The notification controller exposes user-scoped operations for:
+- Authenticated service-to-service routes and internal service-token middleware.
+- Typed event contracts for notification-triggering events.
+- Verification SMS transport through a configured HTTP webhook.
+- Email verification templates and notification delivery orchestration.
+- Internal boundary regression tests.
 
-- Listing notifications with `page` and `limit` (maximum 100).
-- Marking one notification as read.
-- Marking all notifications as read.
-- Deleting one notification.
-- Deleting all notifications.
+## Main API areas
 
-The exact HTTP paths and methods are defined in `src/route.ts` and `src/routes/`.
+User-scoped notification listing, mark-as-read, bulk read, and deletion operations. Exact paths and methods are defined in `src/route.ts` and `src/routes/`.
 
 ## Requirements
 
-- Node.js 22+
-- npm
-- PostgreSQL
-- RabbitMQ
-- SMTP account for email delivery
-- SMS provider endpoint/API key when SMS delivery is enabled
+- Node.js 22+, npm, PostgreSQL, RabbitMQ, SMTP configuration, and an SMS provider endpoint/API key when SMS delivery is enabled.
 
 ## Local setup
 
 ```bash
 npm ci
 cp .env.example .env
-npm run prisma:generate
-npm run prisma:migrate
+npx prisma generate
 npm run dev
 ```
 
-Build and test:
+## Build and test
 
 ```bash
 npm run build
 npm run test:run
-npm run prisma:deploy
+npx prisma migrate deploy
 npm start
 ```
 
-Set the port using `PORT`.
-
 ## Configuration
 
-Configure `DATABASE_URL`, `RABBITMQ_URL`, exchange and queue names, SMTP host/port/user/password/from address, and SMS provider URL/API key. Set `SERVICE_VERSION` and `GIT_COMMIT` for service metadata. Keep provider credentials outside source control.
+Configure `DATABASE_URL`, `RABBITMQ_URL`, exchange and queue names, SMTP settings, `SMS_WEBHOOK_URL`, and any provider credentials. The SMS webhook accepts a JSON payload containing `target` and `message`; delivery fails when it is not configured or returns a non-2xx response. Keep all provider credentials outside source control.
 
 ## Project layout
 
 - `src/consumer/`: RabbitMQ event consumer.
-- `src/service/`: notification orchestration, email, and SMS delivery.
+- `src/service/`: notification orchestration and provider delivery.
 - `src/controller/` and `src/routes/`: user-facing API.
 - `src/repository/`: notification persistence.
 - `prisma/`: notification schema and migrations.
 
 ## CI
 
-GitHub Actions installs private npm dependencies, generates Prisma Client, builds the service (including copied assets), and runs Vitest. Ensure Actions has read access to the required private packages.
+GitHub Actions installs private npm dependencies, generates Prisma Client, builds the service, and runs Vitest. Actions needs read access to the private NovaMarket packages.

@@ -15,7 +15,7 @@ export class NotificationService {
         userId: string,
         phoneNumber:string,
         channel: "email" | "phone",
-        purpose: "email_verification" | "phone_verification" | "email_change" | "phone_change" | "reset_password" | "sudo",
+        purpose: "email_verification" | "phone_verification" | "email_change" | "phone_change" | "reset_password" | "sudo" | "admin_invitation",
         code: string,
         expiredAt: string
     }){
@@ -27,6 +27,8 @@ export class NotificationService {
                     ? "Nova-Market email change verification code"
                     : data.purpose === "reset_password"
                         ? "Nova-Market password reset code"
+                        : data.purpose === "admin_invitation"
+                            ? "NovaMarket administrator invitation"
                         : "Nova-Market verification code";
 
             await this.emailService.send(data.phoneNumber,subject,html)
@@ -37,6 +39,8 @@ export class NotificationService {
                     ? "Sudo verification"
                     : data.purpose === "email_change"
                         ? "Email change verification"
+                        : data.purpose === "admin_invitation"
+                            ? "Administrator invitation"
                         : "Email verification",
                 channel:"email",
                 body:"Verification email sent",

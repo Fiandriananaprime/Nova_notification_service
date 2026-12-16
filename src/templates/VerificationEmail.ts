@@ -1,7 +1,7 @@
 export function verificationEmailTemplate(
   code: string,
   expiresAt: string,
-  purpose: "email_verification" | "phone_verification" | "email_change" | "phone_change" | "reset_password" | "sudo" = "email_verification",
+  purpose: "email_verification" | "phone_verification" | "email_change" | "phone_change" | "reset_password" | "sudo" | "admin_invitation" = "email_verification",
 ) {
   const expiration = new Date(expiresAt).toLocaleTimeString("en-US", {
     hour: "2-digit",
@@ -12,12 +12,15 @@ export function verificationEmailTemplate(
   const isSudo = purpose === "sudo";
   const isEmailChange = purpose === "email_change";
   const isPasswordReset = purpose === "reset_password";
+  const isAdminInvitation = purpose === "admin_invitation";
   const title = isSudo
     ? "Confirm this security action"
     : isEmailChange
       ? "Confirm your new email"
       : isPasswordReset
         ? "Reset your password"
+        : isAdminInvitation
+          ? "Complete your administrator invitation"
         : "Verify your email";
   const description = isSudo
     ? "Enter the code below to confirm this sensitive action on your NovaMarket account."
@@ -25,6 +28,8 @@ export function verificationEmailTemplate(
       ? "Enter the code below to confirm your new email address."
       : isPasswordReset
         ? "Enter the code below to reset your NovaMarket account password."
+        : isAdminInvitation
+          ? "Use this one-time code to accept your NovaMarket administrator invitation and choose your account password."
         : "Enter the verification code below to confirm your email address and continue with NovaMarket.";
 
   return `

@@ -33,8 +33,8 @@ export class NotificationRepository {
 
     async markAllAsRead(userId: string) {
         return prisma.notification.updateMany({
-            where: { userId, channel: "push" },
-            data: { status: "read",readAt: new Date() },
+            where: { userId, status: { not: "read" } },
+            data: { status: "read", readAt: new Date() },
         });
     }
 

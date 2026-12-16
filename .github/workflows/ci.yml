@@ -35,4 +35,5 @@ jobs:
           SMTP_HOST: 127.0.0.1
           SMTP_PORT: 1025
           SMTP_USER: test
+          SMTP_PASSWORD: test-only
           SMTP_FROM: test@example.invalid

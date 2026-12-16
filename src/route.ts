@@ -9,5 +9,6 @@ export const routes = (app: FastifyInstance, notificationService: NotificationSe
         route.get("/account/notifications", notificationController.getUserNotifications.bind(notificationController))
         route.patch("/account/notifications/:notificationId", notificationController.markNotificationAsRead.bind(notificationController));
         route.patch("/account/notifications", notificationController.markAllNotificationsAsRead.bind(notificationController));
+        route.delete("/account/notifications/:notificationId", notificationController.deleteNotification.bind(notificationController));
      }, { prefix: "/api" });
 }

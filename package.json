@@ -1,6 +1,6 @@
 {
   "name": "nova_notification_service",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Notification microservice for NovaMarket, responsible for managing and delivering user notifications across the platform, including order updates, account events, system alerts, and other application notifications",
   "main": "server.js",
   "type": "module",

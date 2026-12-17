@@ -30,9 +30,9 @@ const smsService = new SmsService();
 const notificationService = new NotificationService(emailService,notificationRepository,smsService);
 const notificationConsumer = new NotificationConsumer(notificationService);
 
-await emailService.verifyConnection();
+const emailEnabled = await emailService.verifyConnection();
 await connectRabbitMQ();
-await notificationConsumer.start();
+await notificationConsumer.start({ emailEnabled });
 
 registerHealth(app);
 

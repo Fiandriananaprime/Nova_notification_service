@@ -8,7 +8,7 @@ export class NotificationConsumer {
     private readonly notificationService: NotificationService,
   ) {}
 
-  async start() {
+  async start(options: { emailEnabled?: boolean } = {}) {
     const channel = getRabbitChannel();
     await channel.prefetch(1);
 
@@ -63,9 +63,13 @@ export class NotificationConsumer {
       },
     );
 
-    await Promise.all([
-      consume(env.rabbitmq.queues.email, "email"),
-      consume(env.rabbitmq.queues.phone, "phone"),
-    ]);
+    // Always consume SMS. Leave email messages queued until SMTP is configured
+    // and verified, rather than dropping them or preventing the API from starting.
+    await consume(env.rabbitmq.queues.phone, "phone");
+    if (options.emailEnabled ?? true) {
+      await consume(env.rabbitmq.queues.email, "email");
+    } else {
+      console.info("SMTP unavailable; email queue consumer is not started");
+    }
   }
 }

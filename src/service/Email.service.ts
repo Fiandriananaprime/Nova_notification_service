@@ -11,10 +11,15 @@ export class EmailService {
     );
 
     constructor (){
+        const timeoutMs = Number(process.env["SMTP_TIMEOUT_MS"] ?? 10_000);
+        const connectionTimeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 10_000;
         this.transporter = nodemailer.createTransport({
             host:env.smtp.host,
             port:env.smtp.port,
             secure:env.smtp.port === 465,
+            connectionTimeout,
+            greetingTimeout: connectionTimeout,
+            socketTimeout: Math.max(connectionTimeout, 15_000),
             auth:{
                 user:env.smtp.user,
                 pass:env.smtp.password

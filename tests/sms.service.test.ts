@@ -27,7 +27,19 @@ describe("SmsService", () => {
           phoneNumber: "+261341234567",
           message: "Verification code: 123456.",
         }),
+        signal: expect.any(AbortSignal),
       },
     );
+  });
+
+  it("passes an abort timeout to the SMS provider", async () => {
+    vi.stubEnv("SMS_WEBHOOK_URL", "http://localhost:4010/sms");
+    vi.stubEnv("MOCK_PROVIDER_API_KEY", "test-key");
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 202 })));
+
+    await new SmsService().send("+261341234567", "Hello");
+
+    expect(timeoutSpy).toHaveBeenCalledWith(10000);
   });
 });

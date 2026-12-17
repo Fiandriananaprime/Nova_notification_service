@@ -16,6 +16,8 @@ export const env = {
   rabbitmq: {
     url: requiredEnv("RABBITMQ_URL"),
     exchange: requiredEnv("RABBITMQ_EXCHANGE"),
+    maxRetries: Math.max(0, Number(process.env["RABBITMQ_MAX_RETRIES"] ?? 5)),
+    retryDelayMs: Math.max(1000, Number(process.env["RABBITMQ_RETRY_DELAY_MS"] ?? 5000)),
 
     queues: {
       email: requiredEnv("RABBITMQ_EMAIL_QUEUE"),

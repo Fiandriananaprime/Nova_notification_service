@@ -48,3 +48,12 @@ model Notification {
   @@index([type, createdAt(sort: Desc)], map: "idx_notifications_type_date")
   @@map("notifications")
 }
+
+model NotificationEventDelivery {
+  eventKey  String   @id @map("event_key") @db.VarChar(255)
+  status    String   @default("processing") @db.VarChar(20)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, updatedAt], map: "idx_notification_event_deliveries_status_updated")
+  @@map("notification_event_deliveries")
+}

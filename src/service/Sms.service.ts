@@ -28,6 +28,7 @@ export class SmsService {
       throw new Error("Mock provider API key is not configured");
     }
 
+    const timeoutMs = Number(process.env["SMS_TIMEOUT_MS"] ?? 10_000);
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -35,6 +36,7 @@ export class SmsService {
         "x-api-key": apiKey,
       },
       body: JSON.stringify({ phoneNumber: normalizePhoneNumber(phoneNumber), message }),
+      signal: AbortSignal.timeout(Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 10_000),
     });
 
     if (!response.ok) {

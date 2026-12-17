@@ -116,4 +116,16 @@ export class NotificationService {
     async deleteAllNotifications(userId: string) {
         return this.notificationRepository.deleteAllNotifications(userId);
     }
+
+    async claimDeliveryEvent(eventKey: string): Promise<boolean> {
+        return this.notificationRepository.claimEvent(eventKey);
+    }
+
+    async completeDeliveryEvent(eventKey: string): Promise<void> {
+        return this.notificationRepository.completeEvent(eventKey);
+    }
+
+    async releaseDeliveryEvent(eventKey: string): Promise<void> {
+        return this.notificationRepository.releaseEvent(eventKey);
+    }
 }

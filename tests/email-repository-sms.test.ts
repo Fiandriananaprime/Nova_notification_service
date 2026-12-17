@@ -46,6 +46,9 @@ describe("EmailService", () => {
       host: "smtp.example.test",
       port: 1025,
       secure: false,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: { user: "test@example.test", pass: "test-smtp-password" },
     });
   });

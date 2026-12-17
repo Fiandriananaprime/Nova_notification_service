@@ -20,6 +20,7 @@ export async function connectRabbitMQ() {
     console.error("RabbitMQ connection closed; notification consumer is disconnected");
   });
 
+  const deadLetterExchange = `${env.rabbitmq.exchange}.dlx`;
   await channel.assertExchange(
     env.rabbitmq.exchange,
     "topic",
@@ -27,27 +28,40 @@ export async function connectRabbitMQ() {
       durable: true,
     },
   );
+  await channel.assertExchange(deadLetterExchange, "direct", {
+    durable: true,
+  });
 
-  await channel.assertQueue(
+  for (const queue of [
     env.rabbitmq.queues.email,
-    {
-      durable: true,
-    },
-  );
-
-  await channel.assertQueue(
     env.rabbitmq.queues.phone,
-    {
-      durable: true,
-    },
-  );
-
-  await channel.assertQueue(
     env.rabbitmq.queues.push,
-    {
+  ]) {
+    // Retrying messages expire in the retry queue, then dead-letter back to
+    // the main queue through RabbitMQ's default exchange.
+    await channel.assertQueue(`${queue}.retry`, {
       durable: true,
-    },
-  );
+      arguments: {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": queue,
+      },
+    });
+    await channel.assertQueue(`${queue}.dead`, {
+      durable: true,
+    });
+    await channel.bindQueue(
+      `${queue}.dead`,
+      deadLetterExchange,
+      `${queue}.dead`,
+    );
+    await channel.assertQueue(queue, {
+      durable: true,
+      arguments: {
+        "x-dead-letter-exchange": deadLetterExchange,
+        "x-dead-letter-routing-key": `${queue}.dead`,
+      },
+    });
+  }
 
   await channel.bindQueue(
     env.rabbitmq.queues.email,

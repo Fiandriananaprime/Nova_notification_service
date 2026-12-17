@@ -46,7 +46,45 @@ export class NotificationRepository {
 
     async deleteAllNotifications(userId: string) {
         return prisma.notification.deleteMany({
-            where: { userId },
+            where: {
+                userId,
+            },
         });
+    }
+
+    async claimEvent(eventKey: string): Promise<boolean> {
+        const inserted = await prisma.$queryRaw<Array<{ event_key: string }>>`
+            INSERT INTO notification_event_deliveries (event_key, status)
+            VALUES (${eventKey}, 'processing')
+            ON CONFLICT (event_key) DO NOTHING
+            RETURNING event_key
+        `;
+        if (inserted.length === 1) return true;
+
+        // Recover events left in processing by a crashed consumer.
+        const reclaimed = await prisma.$queryRaw<Array<{ event_key: string }>>`
+            UPDATE notification_event_deliveries
+            SET status = 'processing', updated_at = NOW()
+            WHERE event_key = ${eventKey}
+              AND status = 'processing'
+              AND updated_at < NOW() - INTERVAL '5 minutes'
+            RETURNING event_key
+        `;
+        return reclaimed.length === 1;
+    }
+
+    async completeEvent(eventKey: string): Promise<void> {
+        await prisma.$executeRaw`
+            UPDATE notification_event_deliveries
+            SET status = 'completed', updated_at = NOW()
+            WHERE event_key = ${eventKey} AND status = 'processing'
+        `;
+    }
+
+    async releaseEvent(eventKey: string): Promise<void> {
+        await prisma.$executeRaw`
+            DELETE FROM notification_event_deliveries
+            WHERE event_key = ${eventKey} AND status = 'processing'
+        `;
     }
 }

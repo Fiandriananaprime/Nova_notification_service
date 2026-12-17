@@ -27,7 +27,7 @@ User-scoped notification listing, mark-as-read, bulk read, and deletion operatio
 
 ## Requirements
 
-- Node.js 22+, npm, PostgreSQL, RabbitMQ, SMTP configuration, and an SMS provider endpoint/API key when SMS delivery is enabled.
+- Node.js 22+, npm, PostgreSQL, RabbitMQ, and an SMS provider endpoint/API key when SMS delivery is enabled. SMTP is optional.
 
 ## Local setup
 
@@ -43,13 +43,13 @@ npm run dev
 ```bash
 npm run build
 npm run test:run
-npx prisma migrate deploy
+npx prisma db push
 npm start
 ```
 
 ## Configuration
 
-Configure `DATABASE_URL`, `RABBITMQ_URL`, exchange and queue names, SMTP settings, `SMS_WEBHOOK_URL`, and any provider credentials. The SMS webhook accepts a JSON payload containing `target` and `message`; delivery fails when it is not configured or returns a non-2xx response. Keep all provider credentials outside source control.
+Configure `DATABASE_URL`, `RABBITMQ_URL`, exchange and queue names, `SMS_WEBHOOK_URL`, and any provider credentials. SMTP is optional: when it is absent or cannot be verified, the service still starts and processes SMS while leaving the email queue unconsumed. Configure `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` (plus `SMTP_USER` and `SMTP_PASSWORD` when authentication is required) to enable email. The SMS webhook accepts a JSON payload containing `target` and `message`; delivery fails when it is not configured or returns a non-2xx response. Keep all provider credentials outside source control.
 
 ## Project layout
 

@@ -62,3 +62,8 @@ Configure `DATABASE_URL`, `RABBITMQ_URL`, exchange and queue names, `SMS_WEBHOOK
 ## CI
 
 GitHub Actions installs private npm dependencies, generates Prisma Client, builds the service, and runs Vitest. Actions needs read access to the private NovaMarket packages.
+
+## Shared contracts
+
+- `@Fiandriananaprime/nova_api_type` is pinned to exact version `2.0.1` for shared API types.
+- Verify with `npm test -- --run` and `npm run build`.
